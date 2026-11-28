@@ -544,7 +544,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     renderWhen();renderPlan();renderWeak();setTab(st._tab==='plan'?'plan':'main');
     var k=Q.filter(known).length;
     $('known').textContent=k;$('total').textContent=Q.length;
-    var p=Math.round(k*100/Q.length);$('pct').textContent=p+'%';
+    var p=Math.floor(k*100/Q.length);$('pct').textContent=p+'%';
     $('totalFill').style.width=p+'%';
     var p0=st._p||0;$('listenAll').textContent=p0?'Continuă ascultarea':'Ascultă toată materia';
     $('listenAllHint').textContent=(p0?'Ai rămas la întrebarea '+(p0+1)+' din '+Q.length+'.':'Toate cele '+Q.length+' de întrebări, fișă după fișă, fără pauză între ele.')+' Ecranul rămâne aprins cât timp citește.';
