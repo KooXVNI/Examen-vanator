@@ -254,6 +254,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
 .sres .q{font-weight:600;margin:0 0 4px}
 .sres .o{margin:2px 0;color:var(--muted);font-size:.95rem}
 .sres .o.ok{color:var(--ok);font-weight:700}
+.items .iw{color:var(--blaze);font-size:.8rem;margin:4px 0 0}
 .sres .c{color:var(--muted);font-size:.8rem;margin:0 0 4px}
 .sres mark{background:color-mix(in srgb,var(--blaze) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -311,6 +312,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
       <button class="link hidden" id="abandonExam" style="justify-self:center"></button>
       <button class="btn btn-secondary" id="startTest">Test rapid de 30, cu răspunsul pe loc</button>
       <button class="btn btn-secondary" id="startWrong">Repetă greșelile</button>
+      <button class="btn btn-secondary" id="goTopW">Citește ce ai greșit cel mai des</button>
       <button class="btn btn-secondary" id="goHist">Istoric simulări</button>
     </div>
     <h2>Grile pe capitole</h2>
@@ -559,6 +561,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     else hh.innerHTML=rot;
     hh.classList.remove('hidden');
     var nh=(st._h||[]).length;$('goHist').textContent=nh?'Istoric simulări ('+nh+')':'Istoric simulări';
+    var tw=topW().length;$('goTopW').textContent=tw?'Citește ce ai greșit cel mai des ('+tw+')':'Ce ai greșit cel mai des: încă nimic';$('goTopW').disabled=!tw;
     var w=Q.filter(wrong).length;
     $('startWrong').textContent=w?'Repetă greșelile ('+w+')':'Nicio greșeală de repetat';
     $('startWrong').disabled=!w;
@@ -798,10 +801,11 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     $('sheetsMeta').textContent=done+' / '+arr.length+' citite';
   }
   function openSheet(mode,i){stopAudio();renderSheet(mode,i)}
+  function topW(){var wc=st._wc||{};return Q.filter(function(q){return wc[q.id]>0}).sort(function(a,b){return wc[b.id]-wc[a.id]||((st._rt[a.id]===0?0:1)-(st._rt[b.id]===0?0:1))||a.id-b.id}).slice(0,30)}
   function renderSheet(mode,i){
     view.mode=mode;view.idx=i;show('sheet');
-    var arr=mode==='g'?G:T,g=arr[i];
-    curItems=mode==='g'?g.ids.map(function(id){return {q:Q[id],text:Q[id].q}}):g.rows.map(function(r){return {q:Q[r[0]],text:r[1],table:true}});
+    var arr=mode==='g'?G:mode==='w'?[{t:'Ce ai greșit cel mai des',ids:topW().map(function(q){return q.id})}]:T,g=arr[i];
+    curItems=mode!=='t'?g.ids.map(function(id){return {q:Q[id],text:Q[id].q}}):g.rows.map(function(r){return {q:Q[r[0]],text:r[1],table:true}});
     $('sheetTitle').textContent=g.t;$('reportSheet').href=mailto('Examen de vânător – problemă în fișa „'+g.t+'”','Fișa: '+g.t+'\n\nCe problemă ai observat (scrie și întrebarea)?\n');$('sheetMeta').textContent=(i+1)+' / '+arr.length;
     $('voiceNote').classList.add('hidden');
     var ul=$('items');ul.innerHTML='';
@@ -819,10 +823,12 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
           th.appendChild(f)});
         li.insertBefore(th,li.querySelector('.ia'));
       }
+      if(mode==='w'){var nw=(st._wc||{})[it.q.id]||0,sm=document.createElement('p');sm.className='iw';sm.textContent='Greșită de '+(nw===1?'o dată':nw+' ori')+(st._rt[it.q.id]===0?' · ultima dată tot greșit':'');li.appendChild(sm)}
       li.onclick=function(){if(A.on){A.k=A.all?A.base[view.idx]+k:k;A.paused=false;$('pPlay').textContent='II';playItem()}};
       ul.appendChild(li);
     });
     $('sheetDone').textContent=i+1<arr.length?'Am citit, treci la următoarea':'Am citit, gata';
+    if(mode==='w')$('sheetMeta').textContent=curItems.length+(curItems.length===1?' întrebare':(curItems.length>=20?' de întrebări':' întrebări'));
   }
   $('bwSwitch').onchange=function(){setBw(this.checked)};
   $('imgToggle').onclick=function(){setBw(!bw)};
@@ -1110,9 +1116,10 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   $('goSheets').onclick=function(){openList('g')};
   $('goTables').onclick=function(){openList('t')};
   $('sheetsBack').onclick=function(){renderHome();show('home')};
-  $('sheetBack').onclick=function(){openList(view.mode)};
+  $('sheetBack').onclick=function(){if(view.mode==='w'){stopAudio();renderHome();show('home');return}openList(view.mode)};
+  $('goTopW').onclick=function(){stopAudio();renderSheet('w',0)};
   $('testSheet').onclick=function(){start(shuffle(curItems.map(function(it){return it.q})),'Fișă',false,[view.mode,view.idx])};
-  $('sheetDone').onclick=function(){st._s[view.mode+view.idx]=1;save();var arr=view.mode==='g'?G:T;if(view.idx+1<arr.length)openSheet(view.mode,view.idx+1);else openList(view.mode)};
+  $('sheetDone').onclick=function(){if(view.mode==='w'){stopAudio();renderHome();show('home');return}st._s[view.mode+view.idx]=1;save();var arr=view.mode==='g'?G:T;if(view.idx+1<arr.length)openSheet(view.mode,view.idx+1);else openList(view.mode)};
 
   // audio
   var synth=window.speechSynthesis||null;
