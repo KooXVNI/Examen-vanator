@@ -273,7 +273,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
       </div>
       <div class="vest">
         <div class="vest-bar"><div class="vest-fill" id="totalFill"></div></div>
-        <div class="vest-label"><span>Știi <b id="known">0</b> din <span id="total">0</span> de întrebări</span><span id="pct">0%</span></div>
+        <div class="vest-label"><span>Știi <b id="known">0</b> din <span id="total">0</span> de întrebări, la simulări</span><span id="pct">0%</span></div>
       </div>
     </div>
   </section>
@@ -542,7 +542,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
 
   function renderHome(){
     renderWhen();renderPlan();renderWeak();setTab(st._tab==='plan'?'plan':'main');
-    var k=Q.filter(known).length;
+    var k=Q.filter(function(q){return st._sm&&st._sm[q.id]===1}).length;
     $('known').textContent=k;$('total').textContent=Q.length;
     var p=Math.floor(k*100/Q.length);$('pct').textContent=p+'%';
     $('totalFill').style.width=p+'%';
@@ -592,6 +592,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   if(!st._wt){st._wt={};Q.forEach(function(q){if(wrong(q))st._wt[q.id]=1});save()}
   if(!st._rt){st._rt={};(st._h||[]).slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q)st._rt[q.id]=same(q,x[1])?1:0})});save()}
   if(!st._wc){st._wc={};(st._h||[]).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q&&!same(q,x[1]))st._wc[q.id]=(st._wc[q.id]||0)+1})});Object.keys(st._wt||{}).forEach(function(id){if(!st._wc[id])st._wc[id]=1});save()}
+  if(!st._sm){st._sm={};(st._h||[]).filter(isSim).slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q)st._sm[q.id]=same(q,x[1])?1:0})});save()}
   function markWT(q,ok){st._rt[q.id]=ok?1:0;if(!ok){if(!st._wc)st._wc={};st._wc[q.id]=(st._wc[q.id]||0)+1}if(ok)delete st._wt[q.id];else if(!st._wt[q.id])st._wt[q.id]=Date.now()}
   function wtList(){return Object.keys(st._wt).map(Number).filter(function(id){return Q[id]}).sort(function(a,b){return st._wt[a]-st._wt[b]})}
   var PER=/perioad\w* (de vânătoare|admisă pentru vânarea)|este permisă în perioada|se vânează în perioada/i;
@@ -695,7 +696,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   function persistEx(){if(!EX){delete st._ex}else{st._ex={ids:EX.list.map(function(q){return q.id}),ans:EX.ans,end:EX.end,i:EX.i,p:!!EX.prompted,pt:EX.prevT||{}}}save()}
   function scoreEx(E){
     E.score=0;E.missed=[];
-    E.list.forEach(function(q,k){var j=E.ans[k],ok=same(q,j);var prev=st[q.id];st[q.id]=[ok?1:0,(prev?prev[1]:0)+1];markWT(q,ok);if(ok)E.score++;else E.missed.push({q:q,y:j})});
+    if(!st._sm)st._sm={};E.list.forEach(function(q,k){var j=E.ans[k],ok=same(q,j);st._sm[q.id]=ok?1:0;var prev=st[q.id];st[q.id]=[ok?1:0,(prev?prev[1]:0)+1];markWT(q,ok);if(ok)E.score++;else E.missed.push({q:q,y:j})});
     if(!st._sim)st._sim=[];st._sim.push([Date.now(),E.score]);if(st._sim.length>50)st._sim=st._sim.slice(-50);
     addHist({k:'Simulare',sim:1,s:E.score,of:E.list.length,d:Math.round(((E.endedAt||Math.min(Date.now(),E.end))-(E.end-3600000))/1000),q:E.list.map(function(q,k){return [q.id,E.ans[k]]})});
     EX=null;persistEx();
