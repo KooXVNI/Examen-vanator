@@ -588,6 +588,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   function newRound(){st._r0=Date.now();st._tura=(st._tura||1)+1;st._carry={};save()}
   if(!st._wt){st._wt={};Q.forEach(function(q){if(wrong(q))st._wt[q.id]=1});save()}
   if(!st._rt){st._rt={};(st._h||[]).slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q)st._rt[q.id]=same(q,x[1])?1:0})});save()}
+  if(!st._wc){st._wc={};(st._h||[]).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q&&!same(q,x[1]))st._wc[q.id]=(st._wc[q.id]||0)+1})});Object.keys(st._wt||{}).forEach(function(id){if(!st._wc[id])st._wc[id]=1});save()}
   function markWT(q,ok){st._rt[q.id]=ok?1:0;if(!ok){if(!st._wc)st._wc={};st._wc[q.id]=(st._wc[q.id]||0)+1}if(ok)delete st._wt[q.id];else if(!st._wt[q.id])st._wt[q.id]=Date.now()}
   function wtList(){return Object.keys(st._wt).map(Number).filter(function(id){return Q[id]}).sort(function(a,b){return st._wt[a]-st._wt[b]})}
   var PER=/perioad\w* (de vânătoare|admisă pentru vânarea)|este permisă în perioada|se vânează în perioada/i;
