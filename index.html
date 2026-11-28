@@ -588,14 +588,16 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   function newRound(){st._r0=Date.now();st._tura=(st._tura||1)+1;st._carry={};save()}
   if(!st._wt){st._wt={};Q.forEach(function(q){if(wrong(q))st._wt[q.id]=1});save()}
   if(!st._rt){st._rt={};(st._h||[]).slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q)st._rt[q.id]=same(q,x[1])?1:0})});save()}
-  function markWT(q,ok){st._rt[q.id]=ok?1:0;if(ok)delete st._wt[q.id];else if(!st._wt[q.id])st._wt[q.id]=Date.now()}
+  function markWT(q,ok){st._rt[q.id]=ok?1:0;if(!ok){if(!st._wc)st._wc={};st._wc[q.id]=(st._wc[q.id]||0)+1}if(ok)delete st._wt[q.id];else if(!st._wt[q.id])st._wt[q.id]=Date.now()}
   function wtList(){return Object.keys(st._wt).map(Number).filter(function(id){return Q[id]}).sort(function(a,b){return st._wt[a]-st._wt[b]})}
   var PER=/perioad\w* (de vânătoare|admisă pentru vânarea)|este permisă în perioada|se vânează în perioada/i;
   function isPer(q){return PER.test(q.q)}
+  function weakW(q){if((st._tura||1)<2)return 0;var w=(st._wc&&st._wc[q.id])||0;if((st._wt&&st._wt[q.id])||(st._rt&&st._rt[q.id]===0))w+=1000;return w}
+  function byWeak(list){return shuffle(list).map(function(q,k){return {q:q,w:weakW(q),k:k}}).sort(function(a,b){return b.w-a.w||a.k-b.k}).map(function(x){return x.q})}
   function freshPick(n,per){
     var pool=function(q){return per==null||!isPer(q)},m=n,P=[];
     if(per!=null){P=shuffle(Q.filter(isPer)).map(function(q,k){return {q:q,t:seenT(q),k:k}}).sort(function(a,b){return a.t-b.t||a.k-b.k}).slice(0,per).map(function(x){return x.q});m=n-P.length}
-    var out=shuffle(Q.filter(function(q){return pool(q)&&!seenT(q)})).slice(0,m);
+    var out=(per==null?byWeak:shuffle)(Q.filter(function(q){return pool(q)&&!seenT(q)})).slice(0,m);
     if(out.length<m){var keep=out.concat(P.filter(function(q){return !seenT(q)}));newRound();var inO={};keep.forEach(function(q){inO[q.id]=1;st._carry[q.id]=1});save();
       out=out.concat(shuffle(Q.filter(function(q){return pool(q)&&!inO[q.id]&&P.indexOf(q)<0})).slice(0,m-out.length))}
     return shuffle(P.concat(out));
