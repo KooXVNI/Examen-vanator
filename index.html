@@ -599,7 +599,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   function wtList(){return Object.keys(st._wt).map(Number).filter(function(id){return Q[id]}).sort(function(a,b){return st._wt[a]-st._wt[b]})}
   var PER=/perioad\w* (de vânătoare|admisă pentru vânarea)|este permisă în perioada|se vânează în perioada/i;
   function isPer(q){return PER.test(q.q)}
-  function weakW(q){if((st._tura||1)<2)return 0;var w=(st._wc&&st._wc[q.id])||0;if((st._wt&&st._wt[q.id])||(st._rt&&st._rt[q.id]===0))w+=1000;return w}
+  function weakW(q){var nv=(st._sm&&(q.id in st._sm))?0:1e6;if((st._tura||1)<2)return nv;var w=nv+((st._wc&&st._wc[q.id])||0);if((st._wt&&st._wt[q.id])||(st._rt&&st._rt[q.id]===0))w+=1000;return w}
   function byWeak(list){return shuffle(list).map(function(q,k){return {q:q,w:weakW(q),k:k}}).sort(function(a,b){return b.w-a.w||a.k-b.k}).map(function(x){return x.q})}
   function freshPick(n,per){
     var pool=function(q){return per==null||!isPer(q)},m=n,P=[];
