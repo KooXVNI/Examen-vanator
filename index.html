@@ -310,7 +310,6 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     <div class="actions">
       <button class="btn btn-primary" id="startExam">Simulare examen: 30 de întrebări, 60 de minute</button>
       <button class="link hidden" id="abandonExam" style="justify-self:center"></button>
-      <button class="btn btn-secondary" id="startTest">Test rapid de 30, cu răspunsul pe loc</button>
       <button class="btn btn-secondary" id="startWrong">Repetă greșelile</button>
       <button class="btn btn-secondary" id="goTopW">Citește ce ai greșit cel mai des</button>
       <button class="btn btn-secondary" id="goHist">Istoric simulări</button>
@@ -550,7 +549,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     $('listenAllHint').textContent=(p0?'Ai rămas la întrebarea '+(p0+1)+' din '+Q.length+'.':'Toate cele '+Q.length+' de întrebări, fișă după fișă, fără pauză între ele.')+' Ecranul rămâne aprins cât timp citește.';
     if(!EX&&Q.every(seenT))newRound();
     var unseen=Q.filter(function(q){return !seenT(q)}).length;
-    var rot='Neparcurse încă la teste: <b>'+unseen+'</b> din '+Q.length+(st._tura>1?' (tura '+st._tura+')':'')+'.';
+    var rot='Neparcurse încă la simulări: <b>'+unseen+'</b> din '+Q.length+(st._tura>1?' (tura '+st._tura+')':'')+'.';
     var ab=$('abandonExam');ab.classList.remove('arm');
     if(EX){var rr=Math.max(0,Math.round((EX.end-Date.now())/1000));$('startExam').textContent='Continuă simularea · mai ai '+fmt(rr);ab.textContent='Renunță la simularea începută';ab.classList.remove('hidden')}
     else{$('startExam').textContent='Simulare examen: 30 de întrebări, 60 de minute';ab.classList.add('hidden')}
@@ -593,6 +592,9 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   if(!st._rt){st._rt={};(st._h||[]).slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q)st._rt[q.id]=same(q,x[1])?1:0})});save()}
   if(!st._wc){st._wc={};(st._h||[]).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q&&!same(q,x[1]))st._wc[q.id]=(st._wc[q.id]||0)+1})});Object.keys(st._wt||{}).forEach(function(id){if(!st._wc[id])st._wc[id]=1});save()}
   if(!st._sm){st._sm={};(st._h||[]).filter(isSim).slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q)st._sm[q.id]=same(q,x[1])?1:0})});save()}
+  if(!st._so){st._t={};st._rt={};st._wt={};st._wc={};st._sm={};st._carry={};delete st._r0;delete st._tura;
+    (st._h||[]).filter(isSim).slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(!q)return;var ok=same(q,x[1]);st._t[q.id]=e.t;st._rt[q.id]=ok?1:0;st._sm[q.id]=ok?1:0;if(ok)delete st._wt[q.id];else{st._wt[q.id]=e.t;st._wc[q.id]=(st._wc[q.id]||0)+1}})});
+    st._so=1;save()}
   function markWT(q,ok){st._rt[q.id]=ok?1:0;if(!ok){if(!st._wc)st._wc={};st._wc[q.id]=(st._wc[q.id]||0)+1}if(ok)delete st._wt[q.id];else if(!st._wt[q.id])st._wt[q.id]=Date.now()}
   function wtList(){return Object.keys(st._wt).map(Number).filter(function(id){return Q[id]}).sort(function(a,b){return st._wt[a]-st._wt[b]})}
   var PER=/perioad\w* (de vânătoare|admisă pentru vânarea)|este permisă în perioada|se vânează în perioada/i;
@@ -609,7 +611,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   }
   function renderQ(){
     var q=S.list[S.i];
-    if(S.label==='Test'||S.label==='Simulare'){if(!st._t)st._t={};if(st._carry&&st._carry[q.id]){st._t[q.id]=st._r0-1;delete st._carry[q.id]}else st._t[q.id]=Date.now();save()}
+    if(S.label==='Simulare'){if(!st._t)st._t={};if(st._carry&&st._carry[q.id]){st._t[q.id]=st._r0-1;delete st._carry[q.id]}else st._t[q.id]=Date.now();save()}
     if(S.exam){tick();$('qprog').style.width=(S.ans.filter(function(x){return x!==null}).length*100/S.list.length)+'%'}
     else{$('qmeta').textContent=(S.i+1)+' / '+S.list.length;$('qprog').style.width=(S.i*100/S.list.length)+'%'}
     $('qchap').textContent=q.c;
@@ -654,7 +656,6 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     if(!ok)bs[j].classList.add('bad');
     var prev=st[q.id];st[q.id]=[ok?1:0,(prev?prev[1]:0)+1];save();
     if(ok)S.score++;else S.missed.push({q:q,y:j});
-    if(S.label==='Test'){markWT(q,ok);save()}
     if(S.log)S.log.push([q.id,j]);
     var v=$('verdict');v.className='verdict '+(ok?'ok':'bad');
     v.textContent=ok?'Corect.':'Greșit. Răspunsul corect este '+'abc'[q.a]+').';
@@ -767,7 +768,6 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   $('abandonExam').onclick=function(){
     if(!this.classList.contains('arm')){this.classList.add('arm');this.textContent='Sigur? Apasă din nou ca să renunți (nu se salvează rezultatul).';return}
     stopTimer();if(EX)cancelEx(EX);renderHome()};
-  $('startTest').onclick=function(){start(freshPick(30),'Test')};
   $('startWrong').onclick=function(){start(shuffle(Q.filter(wrong)).slice(0,30),'Greșeli')};
   $('reset').onclick=function(){if(!this.dataset.arm){this.dataset.arm=1;this.textContent='Sigur? Apasă din nou ca să ștergi tot progresul.';return}st={_r:{},_s:{},_wt:{},_rt:{}};EX=null;stopTimer();save();delete this.dataset.arm;this.textContent='Șterge progresul';renderHome()};
 
@@ -1108,7 +1108,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     rows.sort(function(a,b){return a.key-b.key});
     var ul=$('weakChap');ul.innerHTML='';rows.forEach(function(r){ul.appendChild(r.li)});
     var tried=rows.filter(function(r){return r.key<200}).length;
-    $('weakHint').textContent=tried?'Capitolele sunt ordonate de la cel mai slab la cel mai bun, după răspunsurile tale din simulări și teste rapide (contează ultimul răspuns la fiecare întrebare). Exersarea și repetarea greșelilor nu schimbă clasamentul. Bara arată cât din capitol ai întâlnit la teste.':'Fă câteva simulări sau teste rapide și aici apare clasamentul capitolelor, de la cel mai slab la cel mai bun.';
+    $('weakHint').textContent=tried?'Capitolele sunt ordonate de la cel mai slab la cel mai bun, după răspunsurile tale din simulări (contează ultimul răspuns la fiecare întrebare). Exersarea și repetarea greșelilor nu schimbă clasamentul. Bara arată cât din capitol ai întâlnit la simulări.':'Fă câteva simulări și aici apare clasamentul capitolelor, de la cel mai slab la cel mai bun.';
     var sr=[];G.forEach(function(g,gi){if(g.k==='Prioritate')return;var qs=g.ids.map(function(id){return Q[id]});var r=weakRow(null,g.t,qs,function(){start(shuffle(qs.slice()),'Fișă',false,['g',gi])});if(r.n>=4)sr.push(r)});
     sr.sort(function(a,b){return a.key-b.key});sr=sr.filter(function(r){return r.key<80}).slice(0,5);
     var ul2=$('weakSheets');ul2.innerHTML='';sr.forEach(function(r){ul2.appendChild(r.li)});
