@@ -599,7 +599,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     if(per!=null){P=shuffle(Q.filter(isPer)).map(function(q,k){return {q:q,t:seenT(q),k:k}}).sort(function(a,b){return a.t-b.t||a.k-b.k}).slice(0,per).map(function(x){return x.q});m=n-P.length}
     var out=(per==null?byWeak:shuffle)(Q.filter(function(q){return pool(q)&&!seenT(q)})).slice(0,m);
     if(out.length<m){var keep=out.concat(P.filter(function(q){return !seenT(q)}));newRound();var inO={};keep.forEach(function(q){inO[q.id]=1;st._carry[q.id]=1});save();
-      out=out.concat(shuffle(Q.filter(function(q){return pool(q)&&!inO[q.id]&&P.indexOf(q)<0})).slice(0,m-out.length))}
+      out=out.concat((per==null?byWeak:shuffle)(Q.filter(function(q){return pool(q)&&!inO[q.id]&&P.indexOf(q)<0})).slice(0,m-out.length))}
     return shuffle(P.concat(out));
   }
   function renderQ(){
