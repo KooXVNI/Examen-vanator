@@ -587,7 +587,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   function show(id){['home','quiz','result','sheets','sheet','tricks','calendar','history','search'].forEach(function(x){$(x).classList.toggle('hidden',x!==id)});window.scrollTo(0,0)}
   var EX=null;
   function start(list,label,learn,from,exam){stopAudio();if(exam){stopTimer();EX=null}S={exam:!!exam,ans:exam?list.map(function(){return null}):null,list:list,i:0,label:label,score:0,missed:[],learn:!!learn,from:from||null};$('quit').textContent=from?'‹ Fișa':'‹ Acasă';$('home2').textContent=from?'Înapoi la fișă':'Înapoi acasă';S.t0=Date.now();S.log=[];$('quit').textContent=exam?'‹ Meniu':$('quit').textContent;show('quiz');if(exam){EX=S;S.prevT={};list.forEach(function(q){S.prevT[q.id]=st._t?st._t[q.id]:undefined});startTimer();persistEx()}renderQ()}
-  function seenT(q){if(st._wt&&st._wt[q.id])return 0;var t=(st._t&&st._t[q.id])||(st[q.id]?1:0);return t&&(!st._r0||t>=st._r0)?t:0}
+  function seenT(q){if(st._wt&&st._wt[q.id])return 0;var t=(st._t&&st._t[q.id])||0;return t&&(!st._r0||t>=st._r0)?t:0}
   function newRound(){st._r0=Date.now();st._tura=(st._tura||1)+1;st._carry={};save()}
   if(!st._wt){st._wt={};Q.forEach(function(q){if(wrong(q))st._wt[q.id]=1});save()}
   if(!st._rt){st._rt={};(st._h||[]).slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){(e.q||[]).forEach(function(x){var q=Q[x[0]];if(q)st._rt[q.id]=same(q,x[1])?1:0})});save()}
