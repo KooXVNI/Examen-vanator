@@ -299,11 +299,11 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     <h2>Curs de arme: partea teoretică</h2>
     <p class="hint">Întrebările sunt făcute după <b>suportul de curs primit la Zip Escort</b>: cursul de pregătire pe linie de arme și muniții (cu cele 46 de întrebări de evaluare de la final), cursul de balistică, materialul despre legitima apărare și ghidul de prim ajutor.</p>
     <p class="hint">Fiecare întrebare are <b>un singur răspuns corect</b>.</p>
-    <p class="hint">Simularea: <b>20 de întrebări</b>, <b>30 de minute</b>, admis de la <b>16 corecte</b>. Răspunsurile le vezi abia la final, ca la examen.</p>
+    <p class="hint">Fiecare simulare are <b>20 de întrebări</b>, <b>30 de minute</b>, admis de la <b>16 corecte</b>. „Simulare examen” le alege la întâmplare din cele <span id="armeNev"></span> de întrebări de evaluare din curs; „Din toată materia” le alege din toate cele <span id="armeNall"></span>. Răspunsurile le vezi abia la final.</p>
     <p class="hist" id="armeHist"></p>
     <div class="actions">
-      <button class="btn btn-primary" id="armeStart">Simulare cu întrebările de evaluare din curs (<span id="armeNev"></span>)</button>
-      <button class="btn btn-secondary" id="armeStartAll">Simulare din toată materia (<span id="armeNall"></span>)</button>
+      <button class="btn btn-primary" id="armeStart">Simulare examen: 20 de întrebări, 30 de minute</button>
+      <button class="btn btn-secondary" id="armeStartAll">Simulare din toată materia: 20 de întrebări</button>
     </div>
     </div>
     <div id="tabMain">
@@ -951,7 +951,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
   function aSave(){try{localStorage.setItem(AK,JSON.stringify(AS))}catch(e){}}
   function aEv(){return AQ.filter(function(q){return q.ev})}
   function renderArme(){
-    $('armeNev').textContent=aEv().length+' de întrebări';$('armeNall').textContent=AQ.length+' de întrebări';
+    $('armeNev').textContent=aEv().length;$('armeNall').textContent=AQ.length;
     var l=AS.h.slice(-5).map(function(e){return e.s});
     $('armeHist').innerHTML=l.length?'Ultimele simulări: <b>'+l.join(' · ')+'</b> din '+AN+'. Trecute: <b>'+AS.h.filter(function(e){return e.s>=AP}).length+'</b> din '+AS.h.length+'.':'Încă nu ai dat nicio simulare.';
   }
