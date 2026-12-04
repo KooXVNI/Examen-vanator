@@ -1032,7 +1032,7 @@ h2{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin:26px 0 6px}
     X.l.forEach(function(q,k){if(aSame(X.ans[k],q.a))s++;else miss.push({q:q,y:X.ans[k]})});
     var now=Date.now(),log=[];
     X.l.forEach(function(q,k){var ok=aSame(X.ans[k],q.a),j=X.ans[k].length?X.ans[k][0]:null;log.push([q.id,j]);
-      AS.t[q.id]=AS.carry[q.id]?AS.r0-1:now;delete AS.carry[q.id];AS.sm[q.id]=ok?1:0;
+      AS.t[q.id]=now;AS.sm[q.id]=ok?1:0;
       if(ok)delete AS.wt[q.id];else{AS.wt[q.id]=now;AS.wc[q.id]=(AS.wc[q.id]||0)+1}});
     AS.h.push({k:'Simulare',sim:1,t:now,s:s,of:AN,d:Math.round((now-X.t0)/1000),q:log});if(AS.h.length>100)AS.h=AS.h.slice(-100);aSave();
     var ok=s>=AP;$('armeBadge').className='badge '+(ok?'ok':'bad');$('armeBadge').textContent=ok?'ADMIS':'RESPINS';
